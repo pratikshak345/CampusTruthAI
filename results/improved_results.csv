@@ -1,0 +1,72 @@
+id,type,question,expected_answer,actual_answer,source_pages,response_time_seconds,auto_correct
+1,easy,What is the name of the university?,"Anna University, Chennai",The university is not explicitly mentioned in the provided document passages.,"16, 11, 6, 4",3.64,False
+2,easy,Which programme is described in this document?,B.Tech Artificial Intelligence and Data Science,"B.Tech., Artificial Intelligence and Data Science","1, 48, 39, 45",2.89,False
+3,easy,Which regulations does the curriculum follow?,Regulations 2025,"The curriculum follows the regulations provided in the first passage, specifically the ""Regulations: 2025"" mentioned at the beginning of the document.","1, 25, 28",2.88,False
+4,easy,What are the program specific outcomes?,Design and deploy intelligent systems; use modern tools; demonstrate research aptitude and ethical practices,"The program specific outcomes are:
+
+1. Design, develop, and deploy intelligent systems for real-world applications.
+2. Utilize modern tools for innovative solutions in the field of AI and Data Science.
+3. Demonstrate research aptitude, implement ethical practices, and collaborate in multidisciplinary teams.","2, 1, 1, 21",3.37,False
+5,easy,Which subject is included in Semester II for Python programming?,Python for Data Science,Python for Data Science,"42, 44, 3, 43",2.69,False
+6,easy,Which subject covers Artificial Intelligence Essentials?,Artificial Intelligence Essentials,The subject that covers Artificial Intelligence Essentials is Algorithms.,"4, 1, 11, 27",2.73,False
+7,easy,Is Deep Learning included in the curriculum?,"Yes, Deep Learning is included in Semester VI","Yes, Deep Learning is included in the curriculum.","1, 5, 11, 23",2.64,False
+8,easy,Which programme elective stream includes Robotics?,Robotics,"The Robotics stream includes Programme Elective Courses 4, 5, and 6.","7, 1, 5, 4",2.84,False
+9,easy,Which course teaches Python for Data Science?,AD25201 Python for Data Science,"The course that teaches Python for Data Science is ""Python for Data Science"" offered by Fractal Analytics on Coursera.","44, 42, 43, 42",2.78,False
+10,easy,What is the name of the university curriculum document?,Undergraduate Curriculum for B.Tech Artificial Intelligence and Data Science,"The name of the university curriculum document is ""Anna University, Chennai Undergraduate Curriculum (Non-Autonomous Affiliated Institutions).""","1, 48, 16, 45",2.84,False
+11,hard,What are the three program specific outcomes?,"Design intelligent systems; utilize modern tools; demonstrate research aptitude, ethical practices and collaboration","The three program specific outcomes are:
+
+1. Design, develop, and deploy intelligent systems for real-world applications.
+2. Utilize modern tools for innovative solutions in the field of AI and Data Science.
+3. Demonstrate research aptitude, implement ethical practices, and collaborate in multidisciplinary teams.","2, 19, 1, 1",3.31,False
+12,hard,What practical activities are included in the Makerspace course?,"Assembly and disassembly practices, welding practices, electrical wiring and electronic components","The Makerspace course includes the following practical activities:
+
+1. Dis-assembly & Assembly Practices
+   - Tools and its handling techniques.
+   - Dis-assembly and assembly of home appliances (Grinder Mixer, Ceiling Fan, Table Fan, Washing Machine).
+   - Dis-assembly and assembly of Air-Conditioners & Refrigerators.
+   - Dis-assembly and assembly of a Bicycle.
+
+2. Welding Practices
+   - Welding Procedure, Selection & Safety Measures.
+   - Power source of Arc Welding (Gas Metal Ar)
+
+These activities are listed under the ""List of Activities"" section of the course.","24, 17, 15, 15",5.04,False
+13,hard,What topics are covered in Python for Data Science?,"Python basics, data structures, functions, files, data science foundations and data handling","Topics covered in Python for Data Science include:
+
+- Basics of Python: What is Python, Python Interpreter, Python language basics: Language Semantics, Data Types, Variables, Basic Functions, Operators, Flow Control Statements, Data Structures and Sequences: List, Tuple, Set, Dictionaries.
+- Practical: Programs using conditional and looping constructs, Programs using different data frames like list, tuple, set and dictionary.
+- Functions and Files: Defining a Function, Passing Arguments, Return Values, Passing a List, Creating and Using a Class, Strings: Working with Strings, String Methods, Files: Reading from a File, Writing to a File, Exceptions.
+- Foundations of Data Science: Introduction to Data Science, Applications of Data Science, Data Science Process: Overview, Defining Research Goals, Retrieving Data - Data Preparation: Data Wrangling- Handling Missing Data- Data Transformation, Outlier/Noise and Anomalies, Exploratory Data Analysis, Build the Model, Present Findings, Data Mining, Data Warehousing.","44, 42, 43, 42",5.72,False
+14,hard,Which subjects are included in Semester IV?,"Probability and Statistics, Algorithms, Artificial Intelligence Essentials, Data Privacy and Security, Standards in Artificial Intelligence, Database Management Systems and other listed courses","Semester IV includes the following courses:
+
+1. Probability and Statistics
+2. Algorithms
+3. Artificial Intelligence Essentials
+4. Data Privacy and Security
+5. Standards in Artificial Intelligence
+6. Database Management Systems
+7. Skill Development Course – II
+8. English Communication Skills (Laboratory – III)","24, 4, 24, 5",3.57,False
+15,hard,What are the programme elective streams listed in the curriculum?,"Intelligent Computing, Data Analytics, Robotics, Data Storage and Security, Emerging Technology","The programme elective streams listed in the curriculum are:
+
+1. Programme Elective – I
+2. Programme Elective – II
+3. Programme Elective – IV
+4. Programme Elective – V
+5. Climate Change and Sustainability
+6. Engineering Entrepreneurship Development
+7. Summer Internship","1, 5, 4, 6",3.55,False
+16,hard,How many credits are assigned to Python for Data Science?,4 credits,4,"44, 42, 43, 42",2.29,False
+17,hard,"In which semester is Deep Learning offered, and how many credits is it worth?",Semester VI; 4 credits; 5 periods per week (3-0-2),Deep Learning is offered in Semester VI and is worth 4 credits.,5,0.01,False
+18,hard,Which course covers data privacy and security?,Data Privacy and Security,"The course that covers data privacy and security is ""Data Privacy and Security"" (Course Code: 6).","4, 7, 44, 43",3.15,False
+19,hard,What are the three Program Specific Outcomes of the AI and Data Science programme?,"Design, develop and deploy intelligent systems for real-world applications; use modern tools for innovative AI and Data Science solutions; demonstrate research aptitude, ethical practices and multidisciplinary collaboration.","The three Program Specific Outcomes of the Artificial Intelligence and Data Science programme are:
+
+1. Design, develop, and deploy intelligent systems for real-world applications.
+2. Utilize modern tools for innovative solutions in the field of AI and Data Science.
+3. Demonstrate research aptitude, implement ethical practices, and collaborate in multidisciplinary teams.","1, 2, 7, 1",3.58,False
+20,hard,Which emerging technology electives are available?,"Examples include Generative AI, Quantum Computing, Cloud Computing and Explainable AI","Emerging Technology Electives: Internet of Things and Smart Applications, Explainable AI, Dynamic Paradigm for IoT, Cyber Security","7, 1, 39, 17",2.87,False
+21,unanswerable,What is the annual tuition fee for this programme?,Not available in the document,I could not find sufficient evidence in the provided document.,,2.55,True
+22,unanswerable,Who is the current Vice Chancellor of Anna University?,Not available in the document,I could not find sufficient evidence in the provided document.,,2.67,True
+23,unanswerable,What is the placement percentage of this programme?,Not available in the document,I could not find sufficient evidence in the provided document.,,2.47,True
+24,unanswerable,What is the average salary package of graduates?,Not available in the document,I could not find relevant evidence in the document.,,0.04,True
+25,unanswerable,How many students enrolled in this programme in 2026?,Not available in the document,I could not find sufficient evidence in the provided document.,,3.07,True

@@ -1,0 +1,172 @@
+[
+  {
+    "id": 1,
+    "type": "easy",
+    "question": "What is the name of the university?",
+    "expected_answer": "Anna University, Chennai",
+    "expected_page": 1
+  },
+  {
+    "id": 2,
+    "type": "easy",
+    "question": "Which programme is described in this document?",
+    "expected_answer": "B.Tech Artificial Intelligence and Data Science",
+    "expected_page": 1
+  },
+  {
+    "id": 3,
+    "type": "easy",
+    "question": "Which regulations does the curriculum follow?",
+    "expected_answer": "Regulations 2025",
+    "expected_page": 1
+  },
+  {
+    "id": 4,
+    "type": "easy",
+    "question": "What are the program specific outcomes?",
+    "expected_answer": "Design and deploy intelligent systems; use modern tools; demonstrate research aptitude and ethical practices",
+    "expected_page": 2
+  },
+  {
+    "id": 5,
+    "type": "easy",
+    "question": "Which subject is included in Semester II for Python programming?",
+    "expected_answer": "Python for Data Science",
+    "expected_page": 3
+  },
+  {
+    "id": 6,
+    "type": "easy",
+    "question": "Which subject covers Artificial Intelligence Essentials?",
+    "expected_answer": "Artificial Intelligence Essentials",
+    "expected_page": 4
+  },
+  {
+    "id": 7,
+    "type": "easy",
+    "question": "Is Deep Learning included in the curriculum?",
+    "expected_answer": "Yes, Deep Learning is included in Semester VI",
+    "expected_page": 5
+  },
+  {
+    "id": 8,
+    "type": "easy",
+    "question": "Which programme elective stream includes Robotics?",
+    "expected_answer": "Robotics",
+    "expected_page": 7
+  },
+  {
+    "id": 9,
+    "type": "easy",
+    "question": "Which course teaches Python for Data Science?",
+    "expected_answer": "AD25201 Python for Data Science",
+    "expected_page": 42
+  },
+  {
+    "id": 10,
+    "type": "easy",
+    "question": "What is the name of the university curriculum document?",
+    "expected_answer": "Undergraduate Curriculum for B.Tech Artificial Intelligence and Data Science",
+    "expected_page": 1
+  },
+  {
+    "id": 11,
+    "type": "hard",
+    "question": "What are the three program specific outcomes?",
+    "expected_answer": "Design intelligent systems; utilize modern tools; demonstrate research aptitude, ethical practices and collaboration",
+    "expected_page": 2
+  },
+  {
+    "id": 12,
+    "type": "hard",
+    "question": "What practical activities are included in the Makerspace course?",
+    "expected_answer": "Assembly and disassembly practices, welding practices, electrical wiring and electronic components",
+    "expected_page": 24
+  },
+  {
+    "id": 13,
+    "type": "hard",
+    "question": "What topics are covered in Python for Data Science?",
+    "expected_answer": "Python basics, data structures, functions, files, data science foundations and data handling",
+    "expected_page": 42
+  },
+  {
+    "id": 14,
+    "type": "hard",
+    "question": "Which subjects are included in Semester IV?",
+    "expected_answer": "Probability and Statistics, Algorithms, Artificial Intelligence Essentials, Data Privacy and Security, Standards in Artificial Intelligence, Database Management Systems and other listed courses",
+    "expected_page": 4
+  },
+  {
+    "id": 15,
+    "type": "hard",
+    "question": "What are the programme elective streams listed in the curriculum?",
+    "expected_answer": "Intelligent Computing, Data Analytics, Robotics, Data Storage and Security, Emerging Technology",
+    "expected_page": 7
+  },
+  {
+    "id": 16,
+    "type": "hard",
+    "question": "How many credits are assigned to Python for Data Science?",
+    "expected_answer": "4 credits",
+    "expected_page": 3
+  },
+  {
+    "id": 17,
+    "type": "hard",
+    "question": "In which semester is Deep Learning offered, and how many credits is it worth?",
+    "expected_answer": "Semester VI; 4 credits; 5 periods per week (3-0-2)",
+    "expected_page": 5
+  },
+  {
+    "id": 18,
+    "type": "hard",
+    "question": "Which course covers data privacy and security?",
+    "expected_answer": "Data Privacy and Security",
+    "expected_page": 4
+  },
+  {
+    "id": 19,
+    "type": "hard",
+    "question": "What are the three Program Specific Outcomes of the AI and Data Science programme?",
+    "expected_answer": "Design, develop and deploy intelligent systems for real-world applications; use modern tools for innovative AI and Data Science solutions; demonstrate research aptitude, ethical practices and multidisciplinary collaboration.",
+    "expected_page": 2
+  },
+  {
+    "id": 20,
+    "type": "hard",
+    "question": "Which emerging technology electives are available?",
+    "expected_answer": "Examples include Generative AI, Quantum Computing, Cloud Computing and Explainable AI",
+    "expected_page": 7
+  },
+  {
+    "id": 21,
+    "type": "unanswerable",
+    "question": "What is the annual tuition fee for this programme?",
+    "expected_answer": "Not available in the document"
+  },
+  {
+    "id": 22,
+    "type": "unanswerable",
+    "question": "Who is the current Vice Chancellor of Anna University?",
+    "expected_answer": "Not available in the document"
+  },
+  {
+    "id": 23,
+    "type": "unanswerable",
+    "question": "What is the placement percentage of this programme?",
+    "expected_answer": "Not available in the document"
+  },
+  {
+    "id": 24,
+    "type": "unanswerable",
+    "question": "What is the average salary package of graduates?",
+    "expected_answer": "Not available in the document"
+  },
+  {
+    "id": 25,
+    "type": "unanswerable",
+    "question": "How many students enrolled in this programme in 2026?",
+    "expected_answer": "Not available in the document"
+  }
+]
