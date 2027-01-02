@@ -2,17 +2,21 @@
 import json
 import time
 import re
+import socket
 import urllib.request
 import urllib.error
+import urllib.parse
 
 from retriever import search_documents
+
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "qwen2.5:1.5b"
 
+INSUFFICIENT_EVIDENCE = (
+    "I could not find sufficient evidence in the provided document."
+)
 
-# Structured Semester VI course data extracted from PDF page 5.
-# TCP and Credits are stored separately.
 
 SEMESTER_VI_COURSES = {
     "compiler design": {"tcp": "3", "credits": 3},
@@ -21,118 +25,178 @@ SEMESTER_VI_COURSES = {
     "deep learning": {"tcp": "5", "credits": 4},
     "image processing": {"tcp": "4", "credits": 3},
     "ui ux design and human centered design": {
-        "tcp": "4", "credits": 3
+        "tcp": "4",
+        "credits": 3,
     },
     "industry oriented course ii": {"tcp": "3", "credits": 1},
     "full stack development laboratory": {
-        "tcp": "4", "credits": 2
+        "tcp": "4",
+        "credits": 2,
     },
     "self learning course": {"tcp": "-", "credits": 1},
 }
 
 
-SEMESTER_VI_EVIDENCE = """
-STRUCTURED TABLE: SEMESTER VI
-SOURCE: PDF PAGE 5
-
-Course Name | TCP | Credits
-Compiler Design | 3 | 3
-Programme Elective - III | 3 | 3
-Open Elective | 3 | 3
-Deep Learning | 5 | 4
-Image Processing | 4 | 3
-UI/UX Design and Human Centered Design | 4 | 3
-Industry Oriented Course - II | 3 | 1
-Full Stack Development Laboratory | 4 | 2
-Self-Learning Course | - | 1
-
-TCP and Credits are separate columns.
-The third column contains the actual Credits value.
-Honours and Minor alternatives are separate.
-"""
+SEMESTER_VI_SUBJECTS = [
+    "Compiler Design",
+    "Programme Elective - III",
+    "Open Elective",
+    "Deep Learning",
+    "Image Processing",
+    "UI/UX Design and Human Centered Design",
+    "Industry Oriented Course - II",
+    "Full Stack Development Laboratory",
+    "Self-Learning Course",
+]
 
 
 def normalize_text(text):
-    text = text.lower()
-    text = text.replace("&", " and ")
+    text = text.lower().replace("&", " and ")
     text = re.sub(r"[^a-z0-9]+", " ", text)
     return " ".join(text.split())
 
 
+def make_result(answer, sources, start_time, method):
+    return {
+        "answer": answer,
+        "sources": sources,
+        "response_time": round(time.time() - start_time, 2),
+        "answer_method": method,
+    }
+
+
+def get_page_five_source(passages):
+    return next(
+        (p for p in passages if p.get("page") == 5),
+        {
+            "page": 5,
+            "score": 1.0,
+            "text": "Semester VI course table from PDF page 5.",
+        },
+    )
+
+
 def get_structured_credit_answer(question, passages):
-    """
-    Looks up exact Semester VI credits from the normalized table.
-    This is a deterministic table lookup, not an LLM-generated answer.
-    """
+    q = normalize_text(question)
 
-    question_lower = normalize_text(question)
-
-    if "credit" not in question_lower:
+    if "credit" not in q:
         return None
 
-    if "semester vi" not in question_lower and "semester 6" not in question_lower:
+    if "semester vi" not in q and "semester 6" not in q:
         return None
 
     for course_name, details in SEMESTER_VI_COURSES.items():
-
-        if course_name in question_lower:
-
-            credits = details["credits"]
-
-            source_text = (
-                f"Semester VI | Course: {course_name.title()} | "
-                f"TCP: {details['tcp']} | Credits: {credits} | "
-                f"Source: PDF page 5."
-            )
-
-            # Prefer the retrieved original PDF passage for evidence.
-            page_five_sources = [
-                passage for passage in passages
-                if passage["page"] == 5
-            ]
-
-            if page_five_sources:
-                sources = page_five_sources[:1]
-            else:
-                sources = [{
-                    "page": 5,
-                    "score": 1.0,
-                    "text": source_text
-                }]
-
+        if course_name in q:
             return {
                 "answer": (
                     f"{course_name.title()} carries "
-                    f"{credits} credits in Semester VI."
+                    f"{details['credits']} credits in Semester VI."
                 ),
-                "sources": sources,
+                "sources": [get_page_five_source(passages)],
                 "response_time": None,
-                "answer_method": "Structured table lookup"
+                "answer_method": "Structured table lookup",
             }
 
     return None
 
 
-def generate_answer(question, passages):
+def get_course_listing_answer(question, passages):
+    q = normalize_text(question)
+    words = q.split()
 
+    mentions_semester_vi = (
+        "semester vi" in q or "semester 6" in q
+    )
+
+    asks_for_subjects = any(
+        word in words
+        for word in [
+            "subject",
+            "subjects",
+            "course",
+            "courses",
+            "included",
+            "list",
+        ]
+    )
+
+    if asks_for_subjects and mentions_semester_vi:
+        answer = (
+            "The regular subjects included in Semester VI are:\n\n"
+        )
+
+        for index, course in enumerate(
+            SEMESTER_VI_SUBJECTS, start=1
+        ):
+            answer += f"{index}. {course}\n"
+
+        answer += (
+            "\nHonours and Minor alternatives are excluded.\n"
+            "Source: PDF page 5."
+        )
+
+        return {
+            "answer": answer,
+            "sources": [get_page_five_source(passages)],
+            "response_time": None,
+            "answer_method": "Structured table lookup",
+        }
+
+    # The document lists Deep Learning but does not provide
+    # its detailed syllabus topics in the extracted curriculum.
+    topic_intent = any(
+        word in words
+        for word in [
+            "topic",
+            "topics",
+            "syllabus",
+            "contents",
+            "covered",
+        ]
+    )
+
+    if topic_intent and "deep learning" in q:
+        return {
+            "answer": (
+                "Deep Learning is listed as a Semester VI course "
+                "with 4 credits (PDF page 5). However, the provided "
+                "document does not contain its detailed syllabus "
+                "or topic list. I cannot reliably list its topics "
+                "from this document."
+            ),
+            "sources": [get_page_five_source(passages)],
+            "response_time": None,
+            "answer_method": "Evidence-based document check",
+        }
+
+    return None
+
+
+def ollama_is_available():
+    parsed_url = urllib.parse.urlparse(OLLAMA_URL)
+
+    host = parsed_url.hostname or "localhost"
+    port = parsed_url.port or 80
+
+    try:
+        with socket.create_connection(
+            (host, port), timeout=2
+        ):
+            return True
+
+    except OSError:
+        return False
+
+
+def generate_answer(question, passages):
     context = ""
 
-    for i, passage in enumerate(passages, start=1):
+    for index, passage in enumerate(passages, start=1):
         context += (
-            f"\nPASSAGE {i}\n"
+            f"\nPASSAGE {index}\n"
             f"PDF PAGE: {passage['page']}\n"
             f"TEXT: {passage['text']}\n"
         )
-
-    question_lower = question.lower()
-
-    if (
-        "semester vi" in question_lower
-        or "semester 6" in question_lower
-        or "image processing" in question_lower
-        or "deep learning" in question_lower
-    ):
-        context += "\n" + SEMESTER_VI_EVIDENCE
 
     prompt = f"""
 You are CampusTruth AI, an evidence-based university
@@ -143,18 +207,16 @@ Answer using ONLY the supplied document evidence.
 STRICT RULES:
 1. Never use outside knowledge.
 2. Never invent facts, numbers or subjects.
-3. Give clear and concise answers.
-4. Use the supplied PDF evidence.
-5. If evidence is insufficient, say:
-   "I could not find sufficient evidence in the provided document."
-
-CURRICULUM RULES:
-6. Prefer structured table evidence when available.
-7. TCP and Credits are different columns.
-8. Never report TCP as Credits.
-9. For subject-list questions, list regular semester courses.
-10. Do not include Honours or Minor alternatives.
-11. Do not add unrelated subjects from other semesters.
+3. If evidence is insufficient, say:
+   "{INSUFFICIENT_EVIDENCE}"
+4. Clearly distinguish facts from assumptions.
+5. Do not claim that a course has detailed topics unless
+   those topics appear in the supplied evidence.
+6. For course credits, use the actual Credits column,
+   not the TCP column.
+7. Include source page numbers when answering.
+8. Do not include Honours or Minor alternatives in
+   regular semester subject lists.
 
 DOCUMENT EVIDENCE:
 {context}
@@ -171,15 +233,15 @@ YOUR ANSWER:
         "stream": False,
         "options": {
             "temperature": 0.1,
-            "num_predict": 220
-        }
+            "num_predict": 220,
+        },
     }
 
     request = urllib.request.Request(
         OLLAMA_URL,
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json"},
-        method="POST"
+        method="POST",
     )
 
     with urllib.request.urlopen(request, timeout=180) as response:
@@ -188,21 +250,45 @@ YOUR ANSWER:
     return result["response"].strip()
 
 
-def ask_question(question):
+def generate_evidence_answer(question, passages):
+    if not passages:
+        return INSUFFICIENT_EVIDENCE
 
+    answer_parts = [
+        "Retrieved evidence from the university curriculum:",
+        "",
+    ]
+
+    for index, passage in enumerate(passages[:3], start=1):
+        answer_parts.append(
+            f"Evidence {index} (PDF page {passage['page']}):"
+        )
+        answer_parts.append(passage["text"][:900])
+        answer_parts.append("")
+
+    answer_parts.append(
+        "These are retrieved document passages, not an "
+        "AI-generated summary. Please verify the details "
+        "using the cited PDF pages."
+    )
+
+    return "\n".join(answer_parts)
+
+
+def ask_question(question):
     start_time = time.time()
 
     passages = search_documents(question, top_k=4)
 
     if not passages:
-        return {
-            "answer": "I could not find relevant evidence in the document.",
-            "sources": [],
-            "response_time": round(time.time() - start_time, 2),
-            "answer_method": "BM25 retrieval"
-        }
+        return make_result(
+            "I could not find relevant evidence in the document.",
+            [],
+            start_time,
+            "BM25 retrieval",
+        )
 
-    # Use structured lookup for exact Semester VI credit questions.
+    # 1. Deterministic Semester VI credit lookup.
     structured_result = get_structured_credit_answer(
         question, passages
     )
@@ -213,31 +299,69 @@ def ask_question(question):
         )
         return structured_result
 
-    # Use local Qwen for other questions.
-    answer = generate_answer(question, passages)
+    # 2. Deterministic subject list and syllabus checks.
+    course_result = get_course_listing_answer(
+        question, passages
+    )
 
-    response_time = round(time.time() - start_time, 2)
+    if course_result is not None:
+        course_result["response_time"] = round(
+            time.time() - start_time, 2
+        )
+        return course_result
 
-    if "could not find sufficient evidence" in answer.lower():
-        passages = []
+    # 3. Local Qwen model when Ollama is available.
+    if ollama_is_available():
+        try:
+            answer = generate_answer(question, passages)
 
-    return {
-        "answer": answer,
-        "sources": passages,
-        "response_time": response_time,
-        "answer_method": "Local Qwen 2.5 1.5B"
-    }
+            if (
+                not answer
+                or INSUFFICIENT_EVIDENCE.lower() in answer.lower()
+            ):
+                return make_result(
+                    INSUFFICIENT_EVIDENCE,
+                    [],
+                    start_time,
+                    "Local Qwen 2.5 1.5B",
+                )
+
+            return make_result(
+                answer,
+                passages,
+                start_time,
+                "Local Qwen 2.5 1.5B",
+            )
+
+        except (
+            urllib.error.URLError,
+            OSError,
+            TimeoutError,
+        ):
+            pass
+
+    # 4. Cloud fallback: show retrieved evidence only.
+    answer = generate_evidence_answer(
+        question, passages
+    )
+
+    return make_result(
+        answer,
+        passages,
+        start_time,
+        "BM25 Evidence Retrieval (Cloud Fallback)",
+    )
 
 
 if __name__ == "__main__":
-
     print("\n========== CAMPUS TRUTH AI ==========")
     print("Local model:", MODEL_NAME)
     print("Evidence-based document assistant ready!")
 
     while True:
-
-        question = input("\nAsk a question (type exit to stop): ")
+        question = input(
+            "\nAsk a question (type exit to stop): "
+        )
 
         if question.lower().strip() == "exit":
             break
@@ -255,18 +379,14 @@ if __name__ == "__main__":
             for source in result["sources"]:
                 print("\nPDF Page:", source["page"])
                 print("Relevance Score:", source["score"])
-                print("Supporting Passage:")
                 print(source["text"][:700])
                 print("-" * 50)
 
             print(
                 "\nResponse Time:",
                 result["response_time"],
-                "seconds"
+                "seconds",
             )
-
-        except urllib.error.URLError as error:
-            print("\nOllama connection error:", error)
 
         except Exception as error:
             print("\nError:", error)
