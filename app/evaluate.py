@@ -8,9 +8,9 @@ from qa_engine import ask_question
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 QUESTIONS_FILE = BASE_DIR / "evaluation" / "questions.json"
-RESULTS_FILE = BASE_DIR / "results" / "improved_results.csv"
+RESULTS_FILE = BASE_DIR / "results" / "final_evaluation.csv"
+SUMMARY_FILE = BASE_DIR / "results" / "evaluation_summary.csv"
 
-RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
 with open(QUESTIONS_FILE, "r", encoding="utf-8") as file:
     questions = json.load(file)
 
@@ -18,8 +18,9 @@ process = psutil.Process()
 memory_before = process.memory_info().rss / (1024 * 1024)
 
 results = []
-correct_count = 0
-total_time = 0
+total_time = 0.0
+refusals_correct = 0
+unanswerable_count = 0
 
 print("\n========== CAMPUS TRUTH AI EVALUATION ==========")
 print("Total questions:", len(questions))
@@ -37,36 +38,41 @@ for index, item in enumerate(questions, start=1):
     try:
         result = ask_question(question)
         answer = result["answer"]
-        response_time = result["response_time"]
+        response_time = float(result["response_time"])
         pages = ", ".join(
-            str(source["page"]) for source in result["sources"]
+            str(source["page"]) for source in result.get("sources", [])
         )
 
-        # Initial automatic assessment.
+        is_refusal = (
+            "could not find sufficient evidence" in answer.lower()
+            or "could not find relevant evidence" in answer.lower()
+        )
+
         if category == "unanswerable":
-            is_correct = (
-                "could not find sufficient evidence" in answer.lower()
-                or "could not find relevant evidence" in answer.lower()
-            )
+            unanswerable_count += 1
+            refusal_correct = is_refusal
+            if refusal_correct:
+                refusals_correct += 1
+            review_status = "AUTO_CORRECT" if refusal_correct else "MANUAL_REVIEW"
         else:
-            is_correct = False
+            refusal_correct = ""
+            review_status = "MANUAL_REVIEW"
 
         total_time += response_time
 
         print("Answer:", answer)
         print("Source pages:", pages or "None")
-        print("Response time:", response_time, "seconds")
+        print("Response time:", response_time)
+        print("Review status:", review_status)
 
     except Exception as error:
         answer = "ERROR: " + str(error)
         response_time = round(time.time() - start, 2)
         pages = ""
-        is_correct = False
+        refusal_correct = ""
+        review_status = "ERROR"
         total_time += response_time
         print(answer)
-
-    if is_correct:
-        correct_count += 1
 
     results.append({
         "id": item.get("id", index),
@@ -76,28 +82,44 @@ for index, item in enumerate(questions, start=1):
         "actual_answer": answer,
         "source_pages": pages,
         "response_time_seconds": response_time,
-        "auto_correct": is_correct
+        "refusal_correct": refusal_correct,
+        "manual_review_status": review_status
     })
 
-    # Save progress after every question.
     with open(RESULTS_FILE, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(
-            file, fieldnames=results[0].keys()
-        )
+        writer = csv.DictWriter(file, fieldnames=results[0].keys())
         writer.writeheader()
         writer.writerows(results)
 
 memory_after = process.memory_info().rss / (1024 * 1024)
-
 average_time = total_time / len(questions) if questions else 0
-accuracy = (correct_count / len(questions) * 100) if questions else 0
 
-print("\n========== EVALUATION SUMMARY ==========")
-print("Questions completed:", len(results))
-print("Automatically verified correct:", correct_count)
-print("Initial automatic score:", round(accuracy, 2), "%")
-print("Average response time:", round(average_time, 2), "seconds")
-print("Python process memory before:", round(memory_before, 2), "MB")
-print("Python process memory after:", round(memory_after, 2), "MB")
-print("Results saved to:", RESULTS_FILE)
-print("\nNote: Answerable questions require manual correctness review.")
+refusal_accuracy = (
+    refusals_correct / unanswerable_count * 100
+    if unanswerable_count else 0
+)
+
+summary = [
+    {"metric": "Total questions", "value": len(questions)},
+    {"metric": "Unanswerable questions", "value": unanswerable_count},
+    {"metric": "Correct refusals", "value": refusals_correct},
+    {"metric": "Unanswerable refusal accuracy (%)", "value": round(refusal_accuracy, 2)},
+    {"metric": "Answerable questions requiring manual review",
+     "value": sum(1 for q in questions if q.get("type") != "unanswerable")},
+    {"metric": "Average response time (seconds)", "value": round(average_time, 2)},
+    {"metric": "Python memory before (MB)", "value": round(memory_before, 2)},
+    {"metric": "Python memory after (MB)", "value": round(memory_after, 2)}
+]
+
+with open(SUMMARY_FILE, "w", newline="", encoding="utf-8") as file:
+    writer = csv.DictWriter(file, fieldnames=["metric", "value"])
+    writer.writeheader()
+    writer.writerows(summary)
+
+print("\n========== FINAL EVALUATION SUMMARY ==========")
+for item in summary:
+    print(item["metric"] + ":", item["value"])
+
+print("\nDetailed results:", RESULTS_FILE)
+print("Summary:", SUMMARY_FILE)
+print("\nAnswerable questions are marked MANUAL_REVIEW.")

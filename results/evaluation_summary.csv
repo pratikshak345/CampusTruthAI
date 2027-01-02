@@ -1,0 +1,9 @@
+metric,value
+Total questions,25
+Unanswerable questions,5
+Correct refusals,4
+Unanswerable refusal accuracy (%),80.0
+Answerable questions requiring manual review,20
+Average response time (seconds),3.99
+Python memory before (MB),20.89
+Python memory after (MB),26.37

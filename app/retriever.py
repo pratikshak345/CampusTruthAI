@@ -40,6 +40,10 @@ def search_documents(query, top_k=5):
 
     average_length = sum(len(doc) for doc in documents) / total_documents
 
+    if average_length == 0:
+        return []
+
+    # Calculate document frequency for BM25.
     document_frequency = Counter()
 
     for document in documents:
@@ -50,6 +54,19 @@ def search_documents(query, top_k=5):
     b = 0.75
     results = []
 
+    # Detect an explicitly requested semester.
+    semester_match = re.search(
+        r"\bsemester\s*[-–—]?\s*([IVXLCDM]+)\b",
+        query,
+        re.IGNORECASE
+    )
+
+    requested_semester = (
+        semester_match.group(1).upper()
+        if semester_match else None
+    )
+
+    # Score each document using BM25.
     for index, document in enumerate(documents):
         word_counts = Counter(document)
         document_length = len(document)
@@ -76,9 +93,26 @@ def search_documents(query, top_k=5):
             )
 
         if score > 0:
+
+            # Boost passages with the exact requested semester heading.
+            if requested_semester:
+                heading_match = re.search(
+                    r"\bSemester\s*[-–—]?\s*([IVXLCDM]+)\b",
+                    chunks[index]["text"],
+                    re.IGNORECASE
+                )
+
+                if heading_match:
+                    document_semester = heading_match.group(1).upper()
+
+                    if document_semester == requested_semester:
+                        score += 10
+                    else:
+                        score *= 0.1
+
+            # Reduce the ranking of very short heading-only passages.
             text_length = len(chunks[index]["text"].strip())
 
-            # Reduce ranking of very short heading-only passages.
             if text_length < 120:
                 score *= 0.25
 
@@ -89,12 +123,17 @@ def search_documents(query, top_k=5):
                 "text": chunks[index]["text"]
             })
 
-    results.sort(key=lambda item: item["score"], reverse=True)
+    # Sort by relevance score, highest first.
+    results.sort(
+        key=lambda item: item["score"],
+        reverse=True
+    )
 
     return results[:top_k]
 
 
 if __name__ == "__main__":
+
     print("\n========== CAMPUS TRUTH AI ==========")
     print("Document search engine is ready!")
 
